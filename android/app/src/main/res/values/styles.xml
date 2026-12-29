@@ -1,0 +1,15 @@
+<resources>
+    <style name="Theme.VidexNews" parent="Theme.MaterialComponents.DayNight">
+        <item name="colorPrimary">@color/primary_red</item>
+        <item name="colorPrimaryVariant">@color/primary_dark_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/accent_amber</item>
+        <item name="android:statusBarColor">@color/black_bg</item>
+        <item name="android:navigationBarColor">@color/black_bg</item>
+    </style>
+
+    <style name="Theme.VidexNews.NoActionBar" parent="Theme.VidexNews">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>

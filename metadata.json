@@ -1,0 +1,6 @@
+{
+  "name": "Videx News",
+  "description": "Watch high-quality video streams, breaking news, and exclusive shorts on Videx News. Features include AI-powered summaries, transcripts, and custom channels.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

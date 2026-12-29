@@ -1,0 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=Dhurjati&family=Inter:wght@400;600;700;900&family=Mandali&family=Montserrat:wght@500;700;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&family=Peddana&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Ramaraja&family=Roboto:wght@300;400;500;700;900&family=Tenali+Ramakrishna&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.font-roboto {
+  font-family: 'Roboto', 'Mandali', 'Noto Sans Telugu', system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.font-mandali,
+.font-telugu {
+  font-family: 'Ramaraja', 'Roboto', 'Mandali', 'Noto Sans Telugu', 'Tenali Ramakrishna', sans-serif !important;
+}
+
+.font-ramaraja {
+  font-family: 'Ramaraja', 'Roboto', 'Mandali', 'Noto Sans Telugu', serif, sans-serif !important;
+}
+
+.font-dhurjati {
+  font-family: 'Dhurjati', 'Roboto', 'Mandali', 'Noto Sans Telugu', sans-serif !important;
+}
+
+.font-peddana {
+  font-family: 'Peddana', 'Roboto', 'Mandali', 'Noto Sans Telugu', serif !important;
+}
+
+/* Default news ticker track font stack to use Roboto for English & Mandali for Telugu */
+.news-ticker-track,
+.news-ticker-container,
+#video-scrolling-news-ticker,
+#video-standalone-ticker-container,
+#breaking-news-ticker-bar {
+  font-family: 'Roboto', 'Mandali', 'Noto Sans Telugu', 'Ramaraja', 'Tenali Ramakrishna', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --global-font-scale: 1;
+    --global-font-size-scale: 100%;
+    --root-font-size: 16px;
+    font-size: var(--root-font-size);
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    font-family: 'Roboto', 'Mandali', 'Noto Sans Telugu', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    @apply bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen antialiased transition-colors duration-200;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+@keyframes marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Subtle broadcast gradient edge-mask to smoothly fade in and out at viewport borders */
+.news-ticker-container {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%);
+}
+
+.news-ticker-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  perspective: 1000px;
+  animation: marquee 25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+.news-ticker-track.paused {
+  animation-play-state: paused;
+}
+
+.pause-on-hover:hover .news-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Smooth Easing Animation Presets for Broadcast News Ticker */
+.ticker-easing-broadcast {
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+}
+
+.ticker-easing-harmonic {
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1) !important;
+}
+
+.ticker-easing-cinematic {
+  animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1) !important;
+}
+
+.ticker-easing-momentum {
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.ticker-easing-linear {
+  animation-timing-function: linear !important;
+}
+
+/* Broadcast Station Brand Background Color Animation Effects */
+@keyframes broadcast-bg-glow {
+  0% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.4));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 16px rgba(79, 70, 229, 0.5));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.4));
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+
+@keyframes ticker-scroll-single-item {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.animate-ticker-single {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  padding-left: 100%;
+  animation-name: ticker-scroll-single-item;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+.animate-ticker-paused {
+  animation-play-state: paused !important;
+}
+
+.news-ticker-container.paused .news-ticker-track {
+  animation-play-state: paused;
+}
+
+.animate-broadcast-bg {
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.88), rgba(30, 27, 75, 0.92), rgba(127, 29, 29, 0.88), rgba(67, 56, 202, 0.9));
+  background-size: 300% 300%;
+  animation: broadcast-bg-glow 6s ease infinite;
+}
+
+@keyframes broadcast-shimmer {
+  0% {
+    transform: translateX(-150%);
+  }
+  50% {
+    transform: translateX(50%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-broadcast-shimmer {
+  animation: broadcast-shimmer 4.5s ease-in-out infinite;
+}
+
+/* Quick Search Glow Animation (Subtle glowing pulse highlight on open) */
+@keyframes search-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55), 0 0 12px rgba(59, 130, 246, 0.4);
+    border-color: rgba(59, 130, 246, 0.95);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.22), 0 0 22px rgba(59, 130, 246, 0.6);
+    border-color: rgba(96, 165, 250, 1);
+  }
+  100% {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15), 0 0 12px rgba(59, 130, 246, 0.35);
+    border-color: rgba(59, 130, 246, 0.85);
+  }
+}
+
+.animate-search-glow {
+  animation: search-glow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Quick Search Slide Down Animation from top of viewport */
+@keyframes quick-search-slide-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-quick-search-slide-down {
+  animation: quick-search-slide-down 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Shimmer animation keyframe for arbitrary Tailwind and components */
+@keyframes shimmer {
+  0% { transform: translateX(-150%); }
+  50% { transform: translateX(50%); }
+  100% { transform: translateX(200%); }
+}
+
+.animate-broadcast-shimmer {
+  animation: shimmer 5s ease-in-out infinite;
+}
+
+/* Video News Text Headline Broadcast Animations */
+@keyframes video-news-text-glow {
+  0%, 100% {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 255, 255, 0.35);
+  }
+  50% {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 255, 255, 0.85), 0 0 24px rgba(254, 240, 138, 0.5);
+  }
+}
+
+.animate-video-news-text {
+  animation: video-news-text-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes video-news-pulse-scale {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.008);
+    filter: brightness(1.1);
+  }
+}
+
+.animate-video-news-pulse {
+  animation: video-news-pulse-scale 2.6s ease-in-out infinite;
+}
+
+@keyframes video-news-slide-wipe {
+  0% {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+    opacity: 0;
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    opacity: 1;
+  }
+}
+
+.animate-video-news-wipe {
+  animation: video-news-slide-wipe 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+
+@keyframes loading {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}

@@ -1,0 +1,8 @@
+<resources>
+    <color name="primary_red">#DC2626</color>
+    <color name="primary_dark_red">#991B1B</color>
+    <color name="accent_amber">#F59E0B</color>
+    <color name="black_bg">#09090B</color>
+    <color name="zinc_dark">#18181B</color>
+    <color name="white">#FFFFFF</color>
+</resources>

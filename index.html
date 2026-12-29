@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000033" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Videx" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dhurjati&family=Inter:wght@400;600;700;900&family=Mandali&family=Montserrat:wght@500;700;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&family=Peddana&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Ramaraja&family=Roboto:wght@300;400;500;700;900&family=Tenali+Ramakrishna&display=swap" rel="stylesheet">
+    <title>Videx News</title>
+    <meta name="description" content="Watch high-quality video streams, breaking news, and exclusive shorts on Videx News. Features include AI-powered summaries, transcripts, and custom channels." />
+    <meta property="og:title" content="Videx News" />
+    <meta property="og:description" content="Watch high-quality video streams, breaking news, and exclusive shorts on Videx News. Features include AI-powered summaries, transcripts, and custom channels." />
+    <!-- Google Analytics 4 (GA4) -->
+    <script id="google-analytics-script" async src="https://www.googletagmanager.com/gtag/js?id=G-RMX1YNE4RG"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RMX1YNE4RG', { send_page_view: false });
+    </script>
+    <!-- Google AdSense -->
+    <meta name="google-adsense-account" content="ca-pub-3718865633719170" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3718865633719170"
+         crossorigin="anonymous"></script>
+    <script>
+      (function() {
+        try {
+          // By default, display the website in white mode
+          if (!localStorage.getItem('videx_white_mode_default_v5')) {
+            localStorage.setItem('videx_white_mode_default_v5', 'true');
+            localStorage.setItem('videx_theme', 'light');
+          }
+          var saved = localStorage.getItem('videx_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased selection:bg-red-600 selection:text-white min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Videx News</string>
+    <string name="app_url">https://videxnews.com</string>
+    <string name="error_network">No internet connection. Please check your network and try again.</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_exit">Exit</string>
+</resources>

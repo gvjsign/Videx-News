@@ -1,0 +1,253 @@
+.videx-editor {
+  background: #101827;
+  color: white;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.videx-editor h2 {
+  color: #ff3030;
+  text-align: center;
+}
+
+.videx-workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.videx-controls {
+  background: #202c40;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.videx-controls label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 13px;
+}
+
+.videx-controls input:not([type="file"]):not([type="checkbox"]),
+.videx-controls textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #526078;
+  border-radius: 5px;
+  background: #111b2c;
+  color: white;
+}
+
+.videx-controls input[type="file"] {
+  max-width: 100%;
+}
+
+.videx-controls input[type="color"] {
+  height: 40px;
+}
+
+.videx-controls button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  background: #e00024;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.videx-preview {
+  min-width: 0;
+}
+
+.videx-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(135deg, #08245a, #07101f);
+  border: 2px solid #e00024;
+  border-radius: 8px;
+}
+
+.videx-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videx-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 13%;
+  box-sizing: border-box;
+  padding: 2%;
+  background: #061637eF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(14px, 2vw, 30px);
+}
+
+.videx-header img {
+  max-width: 18%;
+  max-height: 90%;
+  object-fit: contain;
+}
+
+.videx-live {
+  position: absolute;
+  top: 17%;
+  left: 2%;
+  background: #e00024;
+  color: white;
+  padding: 8px 18px;
+  font-weight: bold;
+  font-size: clamp(12px, 1.5vw, 24px);
+  border-radius: 5px;
+  animation: livePulse 1.5s infinite;
+}
+
+.videx-headline {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1.2%;
+  max-width: 85%;
+  text-align: center;
+  font-weight: 900;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-radius: 5px;
+  z-index: 5;
+  animation: headlineFloat 3.6s ease-in-out infinite;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.videx-headline:active {
+  cursor: grabbing;
+  animation-play-state: paused;
+}
+
+.videx-headline-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.videx-headline-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: inherit;
+  border-radius: 9999px;
+  padding: 4px;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  line-height: 1;
+}
+
+.videx-headline-share-btn:hover {
+  background: rgba(255, 255, 255, 0.45);
+  transform: scale(1.1);
+}
+
+.videx-headline-share-btn:active {
+  transform: scale(0.95);
+}
+
+.videx-reporter {
+  position: absolute;
+  left: 2%;
+  bottom: 13%;
+  width: 9%;
+  height: 20%;
+  object-fit: cover;
+  border: 3px solid white;
+  border-radius: 6px;
+}
+
+.videx-reporter-name {
+  position: absolute;
+  bottom: 13%;
+  left: 12%;
+  background: #071b46;
+  padding: 1%;
+  font-size: clamp(10px, 1.5vw, 22px);
+}
+
+.videx-ticker {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 7%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: bold;
+  font-size: clamp(10px, 1.5vw, 22px);
+}
+
+.videx-ticker span {
+  display: inline-block;
+  min-width: max-content;
+  animation: tickerScroll 22s linear infinite;
+}
+
+.ticker-one {
+  bottom: 6%;
+  background: #d90020;
+  color: white;
+}
+
+.ticker-two {
+  bottom: 0;
+  background: #061b66;
+  color: white;
+}
+
+.ticker-two span {
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+
+@keyframes tickerScroll {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes livePulse {
+  50% { opacity: .55; }
+}
+
+@keyframes headlineFloat {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0px) scale(1);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-5px) scale(1.015);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@media(max-width: 800px) {
+  .videx-workspace {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile, role, preferences, and saved lists",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "channelName": { "type": "string" },
+        "email": { "type": "string" },
+        "handle": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "chief_admin"] },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "selectedDistrictChannelId": { "type": "string" },
+        "selectedDistrictChannelName": { "type": "string" },
+        "watchLaterIds": { "type": "array", "items": { "type": "string" } },
+        "readLaterIds": { "type": "array", "items": { "type": "string" } },
+        "readLaterArticles": { "type": "array" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedAtFirestore": { "type": "string", "format": "date-time" },
+        "lastReadLaterSync": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Video channels and regional broadcast hubs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "handle": { "type": "string" },
+        "avatar": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "subscribers": { "type": "string" },
+        "subscribersCount": { "type": "number" },
+        "videosCount": { "type": "number" },
+        "description": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "isSubscribed": { "type": "boolean" },
+        "joinedDate": { "type": "string" },
+        "channelType": { "type": "string" },
+        "isCreatedByUser": { "type": "boolean" },
+        "locationInfo": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "handle"]
+    },
+    "Ad": {
+      "title": "Ad",
+      "description": "Video ads (preroll or strip)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["preroll", "strip"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "videoUrl", "type"]
+    },
+    "AdClick": {
+      "title": "AdClick",
+      "description": "Recorded ad click analytics events",
+      "type": "object",
+      "properties": {
+        "adId": { "type": "string" },
+        "advertiser": { "type": "string" },
+        "source": { "type": "string", "enum": ["in_stream", "display"] },
+        "targetUrl": { "type": "string" },
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adId", "advertiser", "source", "targetUrl"]
+    },
+    "TickerItem": {
+      "title": "TickerItem",
+      "description": "Items for the scrolling news ticker",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "text"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Uploaded and streamable video entries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "datePosted": { "type": "string", "format": "date-time" },
+        "duration": { "type": "string" },
+        "views": { "type": "string" },
+        "viewsCount": { "type": "number" },
+        "uploadedAt": { "type": "string" },
+        "channel": { "type": "object" },
+        "likes": { "type": "number" },
+        "dislikes": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "category": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "isLive": { "type": "boolean" },
+        "isShort": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title"]
+    },
+    "Short": {
+      "title": "Short",
+      "description": "Vertical short-form news video clips",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "views": { "type": "string" },
+        "likes": { "type": "number" },
+        "channelName": { "type": "string" },
+        "channelAvatar": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "VideoReaction": {
+      "title": "VideoReaction",
+      "description": "Aggregated emoji reaction counters per video",
+      "type": "object",
+      "properties": {
+        "like": { "type": "number" },
+        "insightful": { "type": "number" },
+        "breaking": { "type": "number" },
+        "userReactions": { "type": "object" }
+      },
+      "required": ["like", "insightful", "breaking"]
+    },
+    "CommentDoc": {
+      "title": "CommentDoc",
+      "description": "Per-video comment thread container",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "comments": { "type": "array" },
+        "updatedAtFirestore": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "comments"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User video playlists",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoCount": { "type": "number" },
+        "thumbnailUrl": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "isPrivate": { "type": "boolean" },
+        "videos": { "type": "array" }
+      },
+      "required": ["id", "title"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Activity, trend velocity, and subscription alerts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "isUnread": { "type": "boolean" },
+        "avatar": { "type": "string" },
+        "type": { "type": "string" },
+        "priority": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "System projects managed by chief admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "name"]
+    },
+    "KeepNote": {
+      "title": "KeepNote",
+      "description": "Private user notes with pin status and color tagging",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "color": { "type": "string" },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "content", "userId"]
+    },
+    "LoopHistory": {
+      "title": "LoopHistory",
+      "description": "History of videos played in loop mode",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "videoId": { "type": "string" },
+        "videoTitle": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "userId": { "type": "string" },
+        "lastLoopedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "videoId", "videoTitle", "userId", "lastLoopedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Reports for inappropriate or incorrect video content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "videoId": { "type": "string" },
+        "videoTitle": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reason": { "type": "string", "enum": ["Inappropriate", "Misinformation", "Poor Quality", "Copyright", "Spam", "Other"] },
+        "details": { "type": "string", "maxLength": 1000 },
+        "itemType": { "type": "string", "enum": ["video", "comment"] },
+        "commentAuthor": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "videoId", "reporterId", "reason", "itemType", "createdAt"]
+    },
+    "TrendingTopic": {
+      "title": "TrendingTopic",
+      "description": "Trending news topics for search bar auto-complete",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "topic": { "type": "string" },
+        "category": { "type": "string" },
+        "searchCount": { "type": "number" },
+        "urgency": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["topic"]
+    },
+    "NewsArchive": {
+      "title": "NewsArchive",
+      "description": "Daily archive of breaking news headlines and video reports by calendar date",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "headlines": { "type": "array" },
+        "videoReports": { "type": "array" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "totalHeadlines": { "type": "number" },
+        "totalReports": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date"]
+    },
+    "SearchQuery": {
+      "title": "SearchQuery",
+      "description": "Aggregated search query metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "query": { "type": "string" },
+        "category": { "type": "string" },
+        "count": { "type": "number" },
+        "uniqueUsers": { "type": "number" },
+        "trendChange": { "type": "number" },
+        "isSurging": { "type": "boolean" },
+        "ctr": { "type": "number" },
+        "resultsCount": { "type": "number" },
+        "avgLatencyMs": { "type": "number" },
+        "lastSearchedAt": { "type": "string" },
+        "topOriginDistrict": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "query", "count"]
+    },
+    "SearchLog": {
+      "title": "SearchLog",
+      "description": "Individual search event log for trend analysis",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "query": { "type": "string" },
+        "queryId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "district": { "type": "string" },
+        "resultsCount": { "type": "number" }
+      },
+      "required": ["id", "query", "timestamp"]
+    },
+    "RegionalSearchDemand": {
+      "title": "RegionalSearchDemand",
+      "description": "Aggregated regional search demand telemetry for editorial planning",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "query": { "type": "string" },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id"]
+    },
+    "ReadLaterItem": {
+      "title": "ReadLaterItem",
+      "description": "Article or video entry saved for read-later access across devices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "author": { "type": "string" },
+        "date": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time" },
+        "readTime": { "type": "string" },
+        "views": { "type": "string" },
+        "badge": { "type": "string" },
+        "image": { "type": "string" },
+        "content": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["article", "video"] },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "savedAt"]
+    }
+  },
+  "firestore": {
+    "/channels/{channelId}": {
+      "schema": "Channel",
+      "description": "Collection of public and creator channels"
+    },
+    "/videos/{videoId}": {
+      "schema": "Video",
+      "description": "Collection of all public videos"
+    },
+    "/shorts/{shortId}": {
+      "schema": "Short",
+      "description": "Collection of vertical short-form news videos"
+    },
+    "/video_reactions/{videoId}": {
+      "schema": "VideoReaction",
+      "description": "Real-time reaction counters for videos"
+    },
+    "/comments/{commentId}": {
+      "schema": "CommentDoc",
+      "description": "Collection of comment threads keyed by videoId"
+    },
+    "/playlists/{playlistId}": {
+      "schema": "Playlist",
+      "description": "Collection of video playlists"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User and global notification alerts"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile, role, subscriptions, history, and preferences"
+    },
+    "/users/{userId}/readLater/{articleId}": {
+      "schema": "ReadLaterItem",
+      "description": "User's saved read-later articles and videos synced across devices"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Collection of projects managed by chief admin"
+    },
+    "/notes/{noteId}": {
+      "schema": "KeepNote",
+      "description": "Private user notes"
+    },
+    "/ads/{adId}": {
+      "schema": "Ad",
+      "description": "Video ads"
+    },
+    "/ad_clicks/{clickId}": {
+      "schema": "AdClick",
+      "description": "Recorded ad click analytics events"
+    },
+    "/tickerItems/{tickerId}": {
+      "schema": "TickerItem",
+      "description": "News ticker items"
+    },
+    "/loopHistory/{historyId}": {
+      "schema": "LoopHistory",
+      "description": "User's loop history"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Collection of content reports"
+    },
+    "/trending/{topicId}": {
+      "schema": "TrendingTopic",
+      "description": "Collection of trending news topics for search autocomplete"
+    },
+    "/newsArchive/{archiveId}": {
+      "schema": "NewsArchive",
+      "description": "Archive of breaking news headlines and video reports by calendar date"
+    },
+    "/search_queries/{queryId}": {
+      "schema": "SearchQuery",
+      "description": "Aggregated search query statistics"
+    },
+    "/search_logs/{logId}": {
+      "schema": "SearchLog",
+      "description": "Time-series search event logs"
+    },
+    "/regional_search_analytics/{demandId}": {
+      "schema": "RegionalSearchDemand",
+      "description": "Regional search demand telemetry for editorial planning"
+    }
+  }
+}
