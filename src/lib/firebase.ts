@@ -1,214 +1,155 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { 
-  getAuth, 
-  GoogleAuthProvider, 
-  signInWithPopup, 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword, 
-  sendPasswordResetEmail, 
-  signOut, 
-  onAuthStateChanged,
-  updateProfile
-} from 'firebase/auth';
-import { getFirestore, doc, getDocFromCache, getDocFromServer } from 'firebase/firestore';
-import { getAnalytics, isSupported, logEvent, setUserProperties, type Analytics } from 'firebase/analytics';
+import { getFirestore } from 'firebase/firestore';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged } from 'firebase/auth';
+import { getAnalytics, logEvent, setUserId, setUserProperties } from 'firebase/analytics';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-export const isFirebaseConfigured = Boolean(firebaseConfig && firebaseConfig.projectId);
-
-export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || (firebaseConfig as any).databaseId);
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(default)');
 export const auth = getAuth(app);
-export let analytics: Analytics | null = null;
 
-export interface FirebaseAnalyticsLogEntry {
-  id: string;
-  eventName: string;
-  params?: Record<string, any>;
-  timestamp: string;
-  status: 'logged' | 'simulated';
+let analyticsInstance: any = null;
+
+export function initAuth(onUserChanged?: (user: any) => void) {
+  if (onUserChanged) {
+    return onAuthStateChanged(auth, (user) => {
+      onUserChanged(user);
+    });
+  }
+  return () => {};
 }
 
-const recentAnalyticsEvents: FirebaseAnalyticsLogEntry[] = [];
-
-export const getFirebaseTelemetryInfo = () => ({
-  projectId: firebaseConfig.projectId || '',
-  appId: firebaseConfig.appId || '',
-  measurementId: firebaseConfig.measurementId || '',
-  authDomain: firebaseConfig.authDomain || '',
-  isInitialized: isFirebaseConfigured,
-});
-
-export const getRecentAnalyticsEvents = () => [...recentAnalyticsEvents];
-export const clearRecentAnalyticsEvents = () => { recentAnalyticsEvents.length = 0; };
-
-export const logFirebaseAnalyticsEvent = async (eventName: string, params?: Record<string, any>) => {
-  if (!analytics) return;
-  try {
-    logEvent(analytics, eventName, params);
-    recentAnalyticsEvents.unshift({
-      id: `ev-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-      eventName,
-      params,
-      timestamp: new Date().toLocaleTimeString(),
-      status: 'logged',
-    });
-    if (recentAnalyticsEvents.length > 50) recentAnalyticsEvents.pop();
-  } catch (e) {
-    console.error('Analytics event error:', e);
-  }
-};
-
-export const setFirebaseAnalyticsUser = async (userId: string, properties?: Record<string, any>) => {
-  if (!analytics) return;
-  try {
-    if (properties) setUserProperties(analytics, properties);
-    logEvent(analytics, 'set_user_id', { user_id: userId });
-  } catch (e) {
-    console.error('Set user error:', e);
-  }
-};
-
-export const setFirebaseUserProps = async (properties: Record<string, any>) => {
-  if (!analytics) return;
-  try {
-    setUserProperties(analytics, properties);
-  } catch (e) {
-    console.error('Set user props error:', e);
-  }
-};
-
-export const updateMeasurementId = async (_newId: string) => false;
-export const updateFirebaseMeasurementId = updateMeasurementId;
-export const initAnalytics = async (): Promise<Analytics | null> => {
-  if (analytics) return analytics;
-  if (typeof window === 'undefined' || !firebaseConfig.measurementId) {
-    return null;
-  }
-  try {
-    const supported = await isSupported();
-    if (!supported) return null;
-    analytics = getAnalytics(app);
-    return analytics;
-  } catch {
-    return null;
-  }
-};
-
-export async function testConnection(): Promise<boolean> {
-  try {
-    if (!db) return false;
-    await getDocFromServer(doc(db, 'test', 'connection'));
-    return true;
-  } catch (e: any) {
-    // If permission denied or document missing, connection to server is still established successfully
-    if (e?.code === 'permission-denied' || e?.code === 'not-found' || e?.message?.includes('permission')) {
-      return true;
+export async function initAnalytics() {
+  if (typeof window === 'undefined') return null;
+  if (!analyticsInstance) {
+    try {
+      analyticsInstance = getAnalytics(app);
+    } catch (e) {
+      console.warn('Firebase Analytics initialization notice:', e);
     }
-    console.warn('Firestore testConnection warning:', e);
+  }
+  return analyticsInstance;
+}
+
+export async function logFirebaseAnalyticsEvent(eventName: string, eventParams?: Record<string, any>) {
+  try {
+    const analytics = await initAnalytics();
+    if (analytics) {
+      logEvent(analytics, eventName, eventParams);
+    }
+    recordLocalAnalyticsEvent(eventName, eventParams);
+  } catch (err) {
+    recordLocalAnalyticsEvent(eventName, eventParams);
+  }
+}
+
+const LOCAL_EVENTS_KEY = 'videx_firebase_recent_analytics_events';
+function recordLocalAnalyticsEvent(name: string, params?: any) {
+  try {
+    const raw = localStorage.getItem(LOCAL_EVENTS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    list.unshift({
+      id: `fa-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      eventName: name,
+      name,
+      params: params || {},
+      timestamp: new Date().toISOString(),
+    });
+    if (list.length > 100) list.pop();
+    localStorage.setItem(LOCAL_EVENTS_KEY, JSON.stringify(list));
+    window.dispatchEvent(new CustomEvent('videx_firebase_analytics_event', { detail: list[0] }));
+  } catch {}
+}
+
+export function getRecentAnalyticsEvents(): any[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_EVENTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function clearRecentAnalyticsEvents() {
+  try {
+    localStorage.removeItem(LOCAL_EVENTS_KEY);
+    window.dispatchEvent(new CustomEvent('videx_firebase_analytics_updated'));
+  } catch {}
+}
+
+export function getFirebaseTelemetryInfo() {
+  return {
+    projectId: firebaseConfig.projectId,
+    measurementId: firebaseConfig.measurementId || 'G-RMX1YNE4RG',
+    databaseId: firebaseConfig.firestoreDatabaseId || '(default)',
+    authDomain: firebaseConfig.authDomain,
+  };
+}
+
+export function updateFirebaseMeasurementId(newId: string): boolean {
+  try {
+    localStorage.setItem('videx_custom_ga_measurement_id', newId);
+    window.dispatchEvent(new CustomEvent('videx_firebase_config_updated', { detail: { measurementId: newId } }));
+    return true;
+  } catch {
     return false;
   }
 }
 
-export const signInWithGoogle = async () => {
-  const provider = new GoogleAuthProvider();
+export function setFirebaseAnalyticsUser(userId: string, properties?: Record<string, any>) {
   try {
-    const result = await signInWithPopup(auth, provider);
-    return result.user;
-  } catch (error: any) {
-    console.error('Google Sign-In error:', error);
-    throw error;
-  }
-};
-
-export const signUpWithEmail = async (email: string, password: string, displayName?: string) => {
-  try {
-    const result = await createUserWithEmailAndPassword(auth, email, password);
-    if (displayName && result.user) {
-      await updateProfile(result.user, { displayName });
+    if (analyticsInstance) {
+      setUserId(analyticsInstance, userId);
+      if (properties) setUserProperties(analyticsInstance, properties);
     }
-    return result.user;
-  } catch (error: any) {
-    console.error('Sign-Up error:', error);
-    throw error;
-  }
-};
-
-export const signInWithEmail = async (email: string, password: string) => {
-  try {
-    const result = await signInWithEmailAndPassword(auth, email, password);
-    return result.user;
-  } catch (error: any) {
-    console.error('Sign-In error:', error);
-    throw error;
-  }
-};
-
-export const resetPasswordWithEmail = async (email: string) => {
-  try {
-    await sendPasswordResetEmail(auth, email);
-    return true;
-  } catch (error: any) {
-    console.error('Password reset error:', error);
-    throw error;
-  }
-};
-
-export const signOutUser = async () => {
-  try {
-    await signOut(auth);
-  } catch (error: any) {
-    console.error('Sign-Out error:', error);
-    throw error;
-  }
-};
-
-export const initAuth = (onUserChange?: (user: any | null) => void) => {
-  return onAuthStateChanged(auth, (user) => {
-    if (onUserChange) onUserChange(user);
-  });
-};
-
-export enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
+  } catch {}
 }
 
-export interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId: string | null;
-    email: string | null;
-    emailVerified: boolean;
-    role: string | null;
-  };
+export function isFirebaseConfigured(): boolean {
+  return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 }
 
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
-  const errMessage = error instanceof Error ? error.message : String(error);
-  const authInfo = {
-    userId: auth.currentUser?.uid || null,
-    email: auth.currentUser?.email || null,
-    emailVerified: auth.currentUser?.emailVerified || false,
-    role: null,
-  };
-
-  const errorInfo: FirestoreErrorInfo = {
-    error: errMessage,
-    operationType,
-    path,
-    authInfo,
-  };
-
-  console.error('Firestore Operation Failed:', errorInfo);
-  const enhancedError = new Error(`Firestore Error (${operationType} at ${path || 'unknown'}): ${errMessage}`);
-  (enhancedError as any).code = (error as any)?.code;
-  (enhancedError as any).details = errorInfo;
-  throw enhancedError;
+export async function signInWithGoogle() {
+  const result = await signInWithPopup(auth, new GoogleAuthProvider());
+  return result.user;
 }
+
+export async function signInWithEmail(email: string, pass: string) {
+  const result = await signInWithEmailAndPassword(auth, email, pass);
+  return result.user;
+}
+
+export async function signUpWithEmail(email: string, pass: string, _displayName?: string) {
+  const result = await createUserWithEmailAndPassword(auth, email, pass);
+  return result.user;
+}
+
+export async function signOutUser() {
+  return signOut(auth);
+}
+
+export async function resetPasswordWithEmail(email: string) {
+  return sendPasswordResetEmail(auth, email);
+}
+
+export interface FirebaseAnalyticsLogEntry {
+  id: string;
+  eventName: string;
+  name: string;
+  params: Record<string, any>;
+  timestamp: string;
+}
+
+export const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  READ: 'read',
+} as const;
+
+export function handleFirestoreError(error: any, operation: string, path: string) {
+  console.error(`Firestore ${operation} error at ${path}:`, error);
+  throw error;
+}
+
+export default app;

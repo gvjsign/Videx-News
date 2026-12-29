@@ -306,13 +306,7 @@ const VideoScrubber: React.FC<VideoScrubberProps> = ({
             </div>
           </div>
 
-          {/* Downward pointing arrow indicator */}
-          <div 
-            className="w-0 h-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-zinc-950 -mt-[1px] drop-shadow-md"
-            style={{
-              transform: `translateX(${arrowOffset}px)`
-            }}
-          />
+
         </div>
       )}
     </div>

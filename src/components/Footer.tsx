@@ -93,9 +93,9 @@ export const Footer: React.FC<FooterProps> = ({
       className="w-full mt-auto pb-16 md:pb-0 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors"
       id="app-global-footer"
     >
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2.5">
         {/* Balanced Responsive 5-Column Footer Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-6 gap-y-5 lg:gap-x-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-6 gap-y-2 lg:gap-x-8">
           {/* Column 1: Brand Identity & Mission */}
           <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col items-start gap-2 lg:pr-6">
             <button
